@@ -1,0 +1,13 @@
+[Unit]
+Description=Check host storage, backup health and SSH access rules
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/ruggbot/backup.env
+ExecStart=/usr/local/sbin/ruggbot-host-check
+StateDirectory=ruggbot/alerts
+StateDirectoryMode=0700
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ruggbot/alerts
+ProtectHome=true
+PrivateTmp=true

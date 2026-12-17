@@ -1,0 +1,17 @@
+#cloud-config
+# RUGG Bot on a fresh Ubuntu server: paste this file into your host's "user data" field.
+# Both settings are optional. With no domain, RUGG Bot answers only on this server's loopback,
+# so reach it through an SSH tunnel. Log in and read the message for the next steps.
+write_files:
+  - path: /run/ruggbot/settings.env
+    permissions: "0600"
+    content: |
+      # A hostname whose DNS points at this server, such as app.example.com. Serves RUGG Bot there with HTTPS.
+      RUGG_BOT_DOMAIN=
+      # A model for everyone on this server. You can also connect one in the app after signing up.
+      OPENROUTER_API_KEY=
+
+runcmd:
+  - mkdir -p /opt/ruggbot
+  - curl -fsSL --retry 5 --retry-all-errors -o /opt/ruggbot/setup-server.sh https://raw.githubusercontent.com/userugg/base/main/infra/cloud-init/setup-server.sh
+  - bash /opt/ruggbot/setup-server.sh

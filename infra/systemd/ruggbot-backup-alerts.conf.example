@@ -1,0 +1,9 @@
+# Optional drop-in: /etc/systemd/system/ruggbot-backup.service.d/alerts.conf
+[Unit]
+OnFailure=ruggbot-backup-alert.service
+
+[Service]
+ExecStartPost=-/usr/local/sbin/ruggbot-host-alert backup-failure ""
+ReadWritePaths=/var/lib/ruggbot/alerts
+StateDirectory=ruggbot/alerts
+StateDirectoryMode=0700

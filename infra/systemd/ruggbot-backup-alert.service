@@ -1,0 +1,11 @@
+[Unit]
+Description=Notify operators when a production backup fails
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ruggbot-host-alert backup-failure "Nightly backup failed. Inspect ruggbot-backup.service on the server."
+StateDirectory=ruggbot/alerts
+StateDirectoryMode=0700
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ruggbot/alerts
+PrivateTmp=true
