@@ -193,19 +193,18 @@ your CI cannot publish into someone else's.
 | `local-<full-commit>` | nothing — built on the server by a fork update | never                                         |
 | `vX.Y.Z`, `vX.Y`      | release tags                                   | conventionally no / on patch releases         |
 | `latest`              | stable `vX.Y.Z` tags only (not prereleases)    | yes, to the newest stable release             |
-| `sha-<full-commit>`   | release tags, nightly builds and manual runs   | source-addressed; used by the updater sidecar |
-| `edge`                | nightly and manual builds of main              | yes, to the newest published snapshot         |
+| `sha-<full-commit>`   | release tags and manual runs                   | source-addressed; used by the updater sidecar |
+| `edge`                | manual builds of main                          | yes, to the newest published snapshot         |
 
 Ordinary main pushes build only the AMD64 cloud app when production deployment is enabled.
-They leave self-hosted tags unchanged. To publish the current main revision before the nightly
-snapshot, run the image publication workflow manually on `main`.
+They leave self-hosted tags unchanged. To publish the current main revision as a snapshot, run
+the image publication workflow manually on `main`.
 
 Self-hosted builds publish both `amd64` and `arm64` for each image. Each
 architecture builds natively, on Depot when the `DEPOT_PROJECT_ID` repository variable names a
 project and on GitHub's runners otherwise, and one manifest is assembled per image. Depot builds
-publish and attest each image in the same job; native GitHub builds combine their architecture
-artifacts in a separate publication job. The nightly snapshot can update `edge` even when
-main advances during the build. Manual runs and retries only move `edge` at the current main tip.
+publish each image in the same job; native GitHub builds combine their architecture
+artifacts in a separate publication job. Manual runs and retries only move `edge` at the current main tip.
 Production deployment remains serialized and deploys the exact revision that passed its checks.
 Before any tag points at a new app image, CI fails the publish if it holds a `.env` file, a `.git` directory or a
 private key (`infra/compose/check-image.sh`). Until a
@@ -223,7 +222,7 @@ The updater resolves the newest stable `vX.Y.Z` source tag but deploys its `sha-
 not `latest` or a moving minor tag. A registry tag is not an OCI digest and GHCR package writers can
 replace it, so the trust boundary remains this repository's publishing credentials. The workflow
 reduces that boundary by using SHA-pinned actions, read-only pull-request jobs, digest-pinned base
-images, SBOM/provenance output, and a GitHub build attestation. Operators who require registry-level
+images and SBOM output. Operators who require registry-level
 content addressing can pin `RUGG_BOT_IMAGE` outside the automatic updater to a verified digest.
 
 Rollback never contacts the registry: it redeploys the previous tag from the local Docker cache,
@@ -259,7 +258,7 @@ opt-in so CI-managed servers do not run the sidecar.
 
 **Update server** sends `channel: "main"` to `/plan` and `/apply`. It targets the published
 `edge` snapshot of the official `main` branch. Commits merged after that snapshot become available
-with the next nightly or manual publication. Older updater sidecars still target the Git branch tip.
+with the next manual publication. Older updater sidecars still target the Git branch tip.
 [Upgrade the sidecar](#upgrade) to use published snapshots. If a required image is missing,
 the updater stops before recreating any services.
 The button accepts only the official repository. Scheduled updates and requests to the official
